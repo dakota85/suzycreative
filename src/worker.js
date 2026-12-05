@@ -34,7 +34,6 @@ const CUPS = {
     ['names', 'Engrave'],
     ['cup_type', 'Kind of cup'],
     ['delivery', 'Getting cups to Suzy'],
-    ['return_shipping', 'Getting them back'],
     ['needed_by', 'Needed by'],
     ['notes', 'Notes'],
     ['source', 'Came from'],
