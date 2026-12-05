@@ -52,6 +52,9 @@ export default {
     const url = new URL(request.url);
     if (url.pathname === '/api/inquiry') return handleForm(request, env, url, INQUIRY);
     if (url.pathname === '/api/cups') return handleForm(request, env, url, CUPS);
+    // Short link printed on the holiday flyer: suzycreative.com/cups. Temporary (302) so it can point
+    // somewhere else after the season; the utm tag shows up as "Came from: flyer" in Suzy's email.
+    if (/^\/cups\/?$/i.test(url.pathname)) return Response.redirect(new URL('/holiday-cups/?utm_source=flyer', url), 302);
     return env.ASSETS.fetch(request);
   },
 };
