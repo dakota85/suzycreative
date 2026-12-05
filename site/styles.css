@@ -563,3 +563,12 @@ h1, h2, h3 {
 .note-page { display: grid; align-items: center; min-height: 100vh; min-height: 100svh; padding: 48px 0; }
 .note-page h1 { margin: 56px 0 18px; font-size: clamp(2.75rem, 7vw, 5rem); font-style: italic; }
 .note-page p { max-width: 40ch; margin-bottom: 36px; color: var(--ink-soft); font-size: 1.125rem; }
+
+/* Holiday cups page ------------------------------------------------------ */
+
+.cups { padding-top: clamp(40px, 6vw, 88px); }
+.inquire-intro h1 { margin: 16px 0 18px; font-size: clamp(2.5rem, 5vw, 4rem); line-height: 1.05; }
+.cup-details { margin-top: 28px; }
+.cup-details li { font-size: 1.125rem; line-height: 1.45; }
+.cup-details strong { font-weight: 500; }
+

@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Holiday Cup Engraving | Suzy Creative</title>
+  <meta name="description" content="Names hand-lettered in Suzy's calligraphy and engraved on your cups. Holiday gifts for teachers, coaches, neighbors and everyone on your list. Gilbert, Arizona.">
+  <link rel="canonical" href="https://suzycreative.com/holiday-cups/">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#F6F1E8">
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Suzy Creative">
+  <meta property="og:title" content="Holiday cup engraving by Suzy Creative">
+  <meta property="og:description" content="Names hand-lettered in calligraphy and engraved on your cups. Limited holiday spots in Gilbert, Arizona.">
+  <meta property="og:url" content="https://suzycreative.com/holiday-cups/">
+  <meta property="og:image" content="https://suzycreative.com/og.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..600;1,6..96,400..600&amp;family=Jost:wght@400;500&amp;display=swap">
+  <link rel="stylesheet" href="/styles.css">
+  <script>document.documentElement.classList.add('js')</script>
+  <script src="/main.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="wordmark" href="/" aria-label="Suzy Creative, home">Suzy<span>Creative</span></a>
+      <nav aria-label="Main">
+        <ul>
+          <li><a href="/">Brand events</a></li>
+        </ul>
+      </nav>
+      <a class="btn btn-small" href="#reserve-form">Request a spot</a>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="inquire cups" aria-labelledby="cups-title">
+      <div class="wrap inquire-grid">
+        <div class="inquire-intro">
+          <p class="eyebrow">Holiday 2026 · Limited spots</p>
+          <h1 id="cups-title">Holiday cup engraving</h1>
+          <p class="inquire-lede">Names hand-lettered in Suzy's calligraphy and engraved on your cups. A personal gift for teachers, coaches, neighbors and everyone on your list.</p>
+          <ul class="items cup-details">
+            <li><strong>$35 per cup</strong></li>
+            <li>Stainless steel or glass cups, provided by you</li>
+            <li>Drop them off in Gilbert, or have them shipped to Suzy from any store</li>
+            <li>Drop off by Tuesday, December 15. Pick up by Tuesday, December 22.</li>
+            <li>Not local? Shipping back is $15 for the first cup, plus $5 for each additional cup.</li>
+          </ul>
+        </div>
+
+        <form class="inquiry-form" id="inquiry-form" action="/api/cups" method="POST" data-email="suzyacreative@gmail.com" data-thanks="Suzy will text you to confirm your spot and send the drop-off details.">
+          <input type="hidden" name="source" value="">
+          <input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+          <span id="reserve-form"></span>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="c-name">Your name</label>
+              <input id="c-name" name="name" required autocomplete="name">
+            </div>
+            <div class="field">
+              <label for="c-phone">Phone for texts</label>
+              <input id="c-phone" name="phone" type="tel" required autocomplete="tel" inputmode="tel">
+            </div>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label for="c-email">Email <span class="opt">(optional)</span></label>
+              <input id="c-email" name="email" type="email" autocomplete="email">
+            </div>
+            <div class="field">
+              <label for="c-cups">How many cups?</label>
+              <input id="c-cups" name="cups" type="number" min="1" max="50" step="1" required inputmode="numeric">
+            </div>
+          </div>
+          <div class="field">
+            <label for="c-names">What should each cup say? <span class="opt">(optional)</span></label>
+            <textarea id="c-names" name="names" rows="4" placeholder="One line per cup. For example: Ms. Garcia, Coach Dave, The Lopez Family. You can also text these to Suzy later."></textarea>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label for="c-type">Kind of cup <span class="opt">(optional)</span></label>
+              <select id="c-type" name="cup_type">
+                <option value="" selected>Choose one</option>
+                <option>Stanley tumbler</option>
+                <option>YETI tumbler</option>
+                <option>Other stainless steel cup</option>
+                <option>Glass</option>
+                <option>A mix</option>
+                <option>Not sure yet</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="c-delivery">How will your cups get to Suzy?</label>
+              <select id="c-delivery" name="delivery" required>
+                <option value="" disabled selected>Choose one</option>
+                <option>I'll drop them off</option>
+                <option>A store will ship them to Suzy</option>
+                <option>Some of each</option>
+                <option>I'm not local and will ship them</option>
+              </select>
+            </div>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label for="c-return">Getting them back</label>
+              <select id="c-return" name="return_shipping">
+                <option selected>I'll pick them up</option>
+                <option>Ship them back to me (fee applies)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="c-date">Need them by <span class="opt">(optional)</span></label>
+              <input id="c-date" name="needed_by" type="date">
+            </div>
+          </div>
+          <div class="field">
+            <label for="c-notes">Anything else? <span class="opt">(optional)</span></label>
+            <textarea id="c-notes" name="notes" rows="3"></textarea>
+          </div>
+
+          <button class="btn btn-submit" type="submit">Request my spot</button>
+          <p class="form-status" role="status" aria-live="polite"></p>
+          <p class="form-fine">Your spot is held once Suzy confirms by text. Your details are only used for your order.</p>
+        </form>
+
+        <div class="meet">
+          <h3>How it works</h3>
+          <p>Send your request. Suzy texts you to confirm your spot, with the drop-off address and how to pay. Drop off your cups or have them shipped to her, then pick them up engraved, or get them back in the mail.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-grid">
+        <div>
+          <a class="wordmark wordmark-light" href="/">Suzy<span>Creative</span></a>
+          <p class="footer-line">Live engraving and calligraphy, by hand.</p>
+        </div>
+        <div>
+          <p>Based in Gilbert, Arizona.<br>Serving Phoenix, Scottsdale and beyond.</p>
+        </div>
+        <div class="footer-links">
+          <a href="https://www.instagram.com/suzy_creative/" target="_blank" rel="me noopener">Instagram</a>
+        </div>
+      </div>
+      <p class="footer-base">© 2026 Suzy Creative</p>
+    </div>
+  </footer>
+</body>
+</html>

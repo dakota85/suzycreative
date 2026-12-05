@@ -1,29 +1,63 @@
-// Serves the static site from ./site and turns inquiry-form posts into an email to Suzy.
-// Static files never reach this code: Cloudflare serves them directly. Only /api/inquiry does.
+// Serves the static site from ./site and turns form posts into an email to Suzy.
+// Static files never reach this code: Cloudflare serves them directly. Only the two form endpoints do.
 
-const FIELDS = [
-  ['name', 'Name'],
-  ['company', 'Company'],
-  ['email', 'Email'],
-  ['phone', 'Phone'],
-  ['event_date', 'Event date'],
-  ['venue', 'Venue'],
-  ['event_type', 'Event type'],
-  ['guests', 'Guests'],
-  ['items', 'Items'],
-  ['source', 'Came from'],
-];
-const REQUIRED = ['name', 'company', 'email', 'event_date', 'venue', 'event_type'];
+// Brand and corporate event inquiries (homepage form).
+const INQUIRY = {
+  fields: [
+    ['name', 'Name'],
+    ['company', 'Company'],
+    ['email', 'Email'],
+    ['phone', 'Phone'],
+    ['event_date', 'Event date'],
+    ['venue', 'Venue'],
+    ['event_type', 'Event type'],
+    ['guests', 'Guests'],
+    ['items', 'Items'],
+    ['source', 'Came from'],
+  ],
+  required: ['name', 'company', 'email', 'event_date', 'venue', 'event_type'],
+  multiline: ['items'],
+  valid: (d) => isEmail(d.email),
+  prepare: (d) => { d.event_date = friendlyDate(d.event_date); },
+  subject: (d) => `New inquiry: ${d.company}, ${d.event_date}`,
+  replyTo: (d) => d.email,
+  closing: (d) => `Hit reply to answer ${d.name} directly.`,
+};
+
+// Holiday cup engraving requests (/holiday-cups/).
+const CUPS = {
+  fields: [
+    ['name', 'Name'],
+    ['phone', 'Phone'],
+    ['email', 'Email'],
+    ['cups', 'Cups'],
+    ['names', 'Engrave'],
+    ['cup_type', 'Kind of cup'],
+    ['delivery', 'Getting cups to Suzy'],
+    ['return_shipping', 'Getting them back'],
+    ['needed_by', 'Needed by'],
+    ['notes', 'Notes'],
+    ['source', 'Came from'],
+  ],
+  required: ['name', 'phone', 'cups', 'delivery'],
+  multiline: ['names', 'notes'],
+  valid: (d) => isPhone(d.phone) && /^\d{1,2}$/.test(d.cups) && Number(d.cups) >= 1 && (!d.email || isEmail(d.email)),
+  prepare: (d) => { d.needed_by = friendlyDate(d.needed_by); },
+  subject: (d) => `Cup engraving request: ${d.name}, ${d.cups} cup${d.cups === '1' ? '' : 's'}`,
+  replyTo: (d) => d.email,
+  closing: (d) => `Text ${d.name} at ${d.phone} to confirm the spot.`,
+};
 
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
-    if (url.pathname === '/api/inquiry') return handleInquiry(request, env, url);
+    if (url.pathname === '/api/inquiry') return handleForm(request, env, url, INQUIRY);
+    if (url.pathname === '/api/cups') return handleForm(request, env, url, CUPS);
     return env.ASSETS.fetch(request);
   },
 };
 
-async function handleInquiry(request, env, url) {
+async function handleForm(request, env, url, kind) {
   if (request.method !== 'POST') {
     return new Response('Method not allowed', { status: 405, headers: { Allow: 'POST' } });
   }
@@ -39,7 +73,7 @@ async function handleInquiry(request, env, url) {
   const origin = request.headers.get('Origin');
   if (origin && origin !== url.origin) return respond(false, 403, 'Forbidden');
 
-  // A person sends one inquiry; a bot sends hundreds. Cap each IP at 5 a minute.
+  // A person sends one request; a bot sends hundreds. Cap each IP at 5 a minute across both forms.
   const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
   const { success: underLimit } = await env.INQUIRY_LIMIT.limit({ key: ip });
   if (!underLimit) return respond(false, 429, 'Too many submissions. Please try again in a minute.');
@@ -55,30 +89,33 @@ async function handleInquiry(request, env, url) {
   if (form.get('botcheck')) return respond(true, 200, 'ok');
 
   const data = {};
-  for (const [key] of FIELDS) {
-    data[key] = key === 'items' ? multiLine(form.get(key)) : oneLine(form.get(key));
+  for (const [key] of kind.fields) {
+    data[key] = kind.multiline.includes(key) ? multiLine(form.get(key)) : oneLine(form.get(key));
   }
-  if (REQUIRED.some((key) => !data[key]) || !isEmail(data.email)) {
+  if (kind.required.some((key) => !data[key]) || !kind.valid(data)) {
     return respond(false, 400, 'Please fill in the required fields.');
   }
 
-  data.event_date = friendlyDate(data.event_date);
-  const body = FIELDS
+  kind.prepare(data);
+  const body = kind.fields
     .filter(([key]) => data[key])
-    .map(([key, label]) => `${label}: ${data[key]}`)
+    .map(([key, label]) => (kind.multiline.includes(key) ? `${label}:\n${data[key]}` : `${label}: ${data[key]}`))
     .join('\n');
 
+  const message = {
+    to: env.INQUIRY_TO,
+    from: env.INQUIRY_FROM,
+    subject: kind.subject(data),
+    text: `${body}\n\n${kind.closing(data)}`,
+  };
+  const replyTo = kind.replyTo(data);
+  if (replyTo) message.replyTo = replyTo;
+
   try {
-    await env.INQUIRY_EMAIL.send({
-      to: env.INQUIRY_TO,
-      from: env.INQUIRY_FROM,
-      replyTo: data.email,
-      subject: `New inquiry: ${data.company}, ${data.event_date}`,
-      text: `${body}\n\nHit reply to answer ${data.name} directly.`,
-    });
+    await env.INQUIRY_EMAIL.send(message);
   } catch (error) {
     // Log the failure, never the visitor's details.
-    console.error('inquiry email failed', error.code, error.message);
+    console.error('form email failed', error.code, error.message);
     return respond(false, 502, 'Could not send');
   }
   return respond(true, 200, 'ok');
@@ -103,4 +140,10 @@ function friendlyDate(value) {
 
 function isEmail(value) {
   return value.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+}
+
+// 10 to 15 digits, however it's typed: (480) 555-0100, 480.555.0100, +1 480 555 0100.
+function isPhone(value) {
+  const digits = value.replace(/\D/g, '');
+  return digits.length >= 10 && digits.length <= 15;
 }

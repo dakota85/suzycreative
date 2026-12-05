@@ -60,7 +60,7 @@
     const heading = document.createElement('h3');
     heading.textContent = 'Thank you.';
     const note = document.createElement('p');
-    note.textContent = 'Your inquiry is on its way to Suzy. She’ll be in touch soon.';
+    note.textContent = form.dataset.thanks || 'Your inquiry is on its way to Suzy. She’ll be in touch soon.';
     thanks.append(heading, note);
     form.replaceChildren(thanks);
     thanks.focus();
