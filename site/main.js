@@ -46,10 +46,10 @@
   // If sending fails, keep what they typed and give them Suzy's address instead.
   const showError = () => {
     status.className = 'form-status is-error';
-    status.textContent = 'Sorry, that didn’t go through. ';
+    status.textContent = form.dataset.errorText || 'Sorry, that didn’t go through. ';
     const link = document.createElement('a');
     link.href = `mailto:${suzyEmail}`;
-    link.textContent = `Email Suzy at ${suzyEmail}`;
+    link.textContent = `${form.dataset.errorLink || 'Email Suzy at'} ${suzyEmail}`;
     status.append(link, '.');
   };
 
@@ -58,7 +58,7 @@
     thanks.className = 'thanks';
     thanks.tabIndex = -1;
     const heading = document.createElement('h3');
-    heading.textContent = 'Thank you.';
+    heading.textContent = form.dataset.thanksTitle || 'Thank you.';
     const note = document.createElement('p');
     note.textContent = form.dataset.thanks || 'Your inquiry is on its way to Suzy. She’ll be in touch soon.';
     thanks.append(heading, note);
@@ -74,7 +74,7 @@
 
     submit.disabled = true;
     status.className = 'form-status';
-    status.textContent = 'Sending…';
+    status.textContent = form.dataset.sending || 'Sending…';
     try {
       const response = await fetch(form.action, { method: 'POST', body: data, headers: { Accept: 'application/json' } });
       const result = await response.json();

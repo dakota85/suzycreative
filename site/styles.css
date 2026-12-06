@@ -572,3 +572,7 @@ h1, h2, h3 {
 .cup-details li { font-size: 1.125rem; line-height: 1.45; }
 .cup-details strong { font-weight: 500; }
 
+/* Celebrations pages ----------------------------------------------------- */
+
+.packages .package-note { max-width: 46ch; margin: 40px 0 0; color: var(--paper); font-family: var(--serif); font-size: clamp(1.25rem, 2vw, 1.5rem); font-style: italic; line-height: 1.4; }
+.hero-note a { color: inherit; text-underline-offset: 3px; }

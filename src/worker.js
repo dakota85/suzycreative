@@ -1,5 +1,5 @@
 // Serves the static site from ./site and turns form posts into an email to Suzy.
-// Static files never reach this code: Cloudflare serves them directly. Only the two form endpoints do.
+// Static files never reach this code: Cloudflare serves them directly. Only the form endpoints and the /cups short link do.
 
 // Brand and corporate event inquiries (homepage form).
 const INQUIRY = {
@@ -47,11 +47,35 @@ const CUPS = {
   closing: (d) => `Text ${d.name} at ${d.phone} to confirm the spot.`,
 };
 
+// Weddings, quinceañeras and private parties (/celebrations/ in English, /celebraciones/ in Spanish).
+const CELEBRATION = {
+  fields: [
+    ['name', 'Name'],
+    ['phone', 'Phone'],
+    ['email', 'Email'],
+    ['event_type', 'Event'],
+    ['event_date', 'Event date'],
+    ['city', 'City or venue'],
+    ['guests', 'Guests'],
+    ['items', 'Items'],
+    ['lang', 'Language'],
+    ['source', 'Came from'],
+  ],
+  required: ['name', 'phone', 'event_type', 'event_date', 'city'],
+  multiline: ['items'],
+  valid: (d) => isPhone(d.phone) && (!d.email || isEmail(d.email)),
+  prepare: (d) => { d.event_date = friendlyDate(d.event_date); d.lang = d.lang === 'es' ? 'Spanish' : 'English'; },
+  subject: (d) => `${d.lang === 'Spanish' ? 'Nueva consulta (en español)' : 'Celebration inquiry'}: ${d.event_type}, ${d.event_date}`,
+  replyTo: (d) => d.email,
+  closing: (d) => `${d.lang === 'Spanish' ? 'They wrote in Spanish. ' : ''}Text ${d.name} at ${d.phone}${d.email ? ', or hit reply' : ''}.`,
+};
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (url.pathname === '/api/inquiry') return handleForm(request, env, url, INQUIRY);
     if (url.pathname === '/api/cups') return handleForm(request, env, url, CUPS);
+    if (url.pathname === '/api/celebration') return handleForm(request, env, url, CELEBRATION);
     // Short link printed on the holiday flyer: suzycreative.com/cups. Temporary (302) so it can point
     // somewhere else after the season; the utm tag shows up as "Came from: flyer" in Suzy's email.
     if (/^\/cups\/?$/i.test(url.pathname)) return Response.redirect(new URL('/holiday-cups/?utm_source=flyer', url), 302);
