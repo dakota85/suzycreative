@@ -2,6 +2,8 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   // suzycreative.com on Cloudflare Workers (free plan). Deploy with: npm run deploy
   "name": "suzycreative",
+  // Suzy's Cloudflare account. A login to any other account now fails instead of deploying there.
+  "account_id": "ffa971480b24b3f14f2157e5bbdecfef",
   "compatibility_date": "2026-10-01",
   "main": "src/worker.js",
   "assets": {
