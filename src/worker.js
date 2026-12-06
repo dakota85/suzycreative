@@ -38,7 +38,7 @@ const CUPS = {
     ['notes', 'Notes'],
     ['source', 'Came from'],
   ],
-  required: ['name', 'phone', 'cups', 'delivery'],
+  required: ['name', 'phone', 'cups', 'names', 'delivery'],
   multiline: ['names', 'notes'],
   valid: (d) => isPhone(d.phone) && /^\d{1,2}$/.test(d.cups) && Number(d.cups) >= 1 && (!d.email || isEmail(d.email)),
   prepare: (d) => { d.needed_by = friendlyDate(d.needed_by); },
