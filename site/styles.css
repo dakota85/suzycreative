@@ -572,3 +572,10 @@ h1, h2, h3 {
 .cup-details li { font-size: 1.125rem; line-height: 1.45; }
 .cup-details strong { font-weight: 500; }
 
+/* Seasonal promo bar (holiday cups; remove after the season) ------------ */
+
+.promo-bar { display: block; padding: 10px 16px; background: var(--ink); color: var(--paper); font-size: 0.875rem; letter-spacing: 0.02em; line-height: 1.4; text-align: center; text-decoration: none; }
+.promo-bar .promo-cta { text-decoration: underline; text-decoration-color: var(--brass-light); text-underline-offset: 3px; }
+.promo-bar:hover .promo-cta, .promo-bar:focus-visible .promo-cta { color: var(--brass-light); }
+@media (max-width: 640px) { .promo-bar .promo-more { display: none; } }
+
