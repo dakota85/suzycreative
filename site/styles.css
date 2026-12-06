@@ -576,3 +576,11 @@ h1, h2, h3 {
 
 .packages .package-note { max-width: 46ch; margin: 40px 0 0; color: var(--paper); font-family: var(--serif); font-size: clamp(1.25rem, 2vw, 1.5rem); font-style: italic; line-height: 1.4; }
 .hero-note a { color: inherit; text-underline-offset: 3px; }
+
+/* Seasonal promo bar (holiday cups; remove after the season) ------------ */
+
+.promo-bar { display: block; padding: 10px 16px; background: var(--ink); color: var(--paper); font-size: 0.875rem; letter-spacing: 0.02em; line-height: 1.4; text-align: center; text-decoration: none; }
+.promo-bar .promo-cta { text-decoration: underline; text-decoration-color: var(--brass-light); text-underline-offset: 3px; }
+.promo-bar:hover .promo-cta, .promo-bar:focus-visible .promo-cta { color: var(--brass-light); }
+@media (max-width: 640px) { .promo-bar .promo-more { display: none; } }
+
