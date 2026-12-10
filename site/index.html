@@ -174,7 +174,7 @@ h3{font:700 20px/1.25 var(--text);margin:0}
 .calc .big{display:block;font:600 clamp(84px,23vw,124px)/.86 var(--disp);white-space:nowrap;font-variant-numeric:lining-nums tabular-nums}
 .calc .sub{display:block;font-weight:600;font-size:19px;margin-top:10px}
 input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;background:transparent;margin:0;cursor:pointer}
-input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:6px;background:linear-gradient(90deg,var(--wine) var(--p,26%),rgba(74,15,32,.18) var(--p,26%))}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:6px;background:linear-gradient(90deg,var(--wine) var(--p,7%),rgba(74,15,32,.18) var(--p,7%))}
 input[type=range]::-moz-range-track{height:6px;border-radius:6px;background:rgba(74,15,32,.18)}
 input[type=range]::-moz-range-progress{height:6px;border-radius:6px;background:var(--wine)}
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:34px;height:34px;border-radius:50%;background:#fff;border:2px solid var(--wine);margin-top:-14px;box-shadow:0 2px 8px rgba(74,15,32,.25)}
@@ -474,11 +474,11 @@ details p{padding:0 0 18px;max-width:60ch}
     </div>
     <div class="calc">
       <label for="guests">How many people will want one?</label>
-      <input id="guests" type="range" min="12" max="120" step="2" value="40" aria-describedby="est">
+      <input id="guests" type="range" min="12" max="120" step="2" value="20" aria-describedby="est">
       <div class="ticks soft" aria-hidden="true"><span>12</span><span>120+</span></div>
       <output id="est" for="guests" aria-live="polite">
-        <span class="big" id="estPrice">$900</span>
-        <span class="sub" id="estHours">About 4 hours for 40 people</span>
+        <span class="big" id="estPrice">$500</span>
+        <span class="sub" id="estHours">About 2 hours for 20 people</span>
       </output>
       <p class="fine" id="estNote" style="margin-top:0">A rough guess. I do about 10 to 12 an hour.</p>
       <a class="btn btn-k" href="#inquire"><span>Ask about a date</span> <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
