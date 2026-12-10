@@ -10,7 +10,10 @@
     "directory": "./site",
     "binding": "ASSETS",
     "not_found_handling": "404-page",
-    "html_handling": "auto-trailing-slash"
+    "html_handling": "auto-trailing-slash",
+    // The homepage clips go through the Worker, which can send part of a file on request.
+    // iPhones need that to play video; plain static serving always sends the whole file.
+    "run_worker_first": ["/media/*.mp4"]
   },
   "workers_dev": true,
   // suzycreative.com and www both serve the site; Cloudflare creates the DNS records and certificates

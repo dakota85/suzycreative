@@ -1,5 +1,6 @@
 // Serves the static site from ./site and turns form posts into an email to Suzy.
-// Static files never reach this code: Cloudflare serves them directly. Only the two form endpoints do.
+// Most static files never reach this code: Cloudflare serves them directly. Only the form endpoints,
+// the /cups short link and the homepage's video clips do (see wrangler.jsonc, run_worker_first).
 
 // Event inquiries (homepage form). Two short steps: the kind of event and a name are required,
 // plus a phone or an email. The date is optional, so someone still choosing a date can ask.
@@ -56,9 +57,47 @@ export default {
     // Short link printed on the holiday flyer: suzycreative.com/cups. Temporary (302) so it can point
     // somewhere else after the season; the utm tag shows up as "Came from: flyer" in Suzy's email.
     if (/^\/cups\/?$/i.test(url.pathname)) return Response.redirect(new URL('/holiday-cups/?utm_source=flyer', url), 302);
+    if (url.pathname.startsWith('/media/') && url.pathname.endsWith('.mp4')) return serveClip(request, env);
     return env.ASSETS.fetch(request);
   },
 };
+
+// iPhones and Safari only play a video if the server can send a slice of the file on request
+// (an HTTP Range request, answered with 206). Cloudflare's static file serving answers every request
+// with the whole file, so the clips pass through here and are sliced. They are under 1 MB each.
+async function serveClip(request, env) {
+  const range = request.headers.get('Range');
+  if (!range || !['GET', 'HEAD'].includes(request.method)) {
+    const whole = await env.ASSETS.fetch(request);
+    const headers = new Headers(whole.headers);
+    headers.set('Accept-Ranges', 'bytes');
+    return new Response(whole.body, { status: whole.status, headers });
+  }
+
+  // Fetch the whole clip (no Range or If-None-Match passed along), then cut out what was asked for.
+  const whole = await env.ASSETS.fetch(new Request(request.url, { method: 'GET' }));
+  if (whole.status !== 200) return whole;
+  const bytes = await whole.arrayBuffer();
+  const total = bytes.byteLength;
+  const headers = new Headers(whole.headers);
+  headers.set('Accept-Ranges', 'bytes');
+
+  // One range only: "bytes=0-1", "bytes=500-" or "bytes=-500" (the last 500).
+  const match = /^bytes=(\d*)-(\d*)$/.exec(range.trim());
+  let start = match && match[1] !== '' ? Number(match[1]) : null;
+  let end = match && match[2] !== '' ? Number(match[2]) : null;
+  if (match && start === null && end !== null) { start = Math.max(0, total - end); end = total - 1; }
+  else if (match && start !== null && end === null) end = total - 1;
+  if (!match || start === null || start >= total || end < start) {
+    headers.set('Content-Range', `bytes */${total}`);
+    headers.delete('Content-Length');
+    return new Response(null, { status: 416, headers });
+  }
+  end = Math.min(end, total - 1);
+  headers.set('Content-Range', `bytes ${start}-${end}/${total}`);
+  headers.set('Content-Length', String(end - start + 1));
+  return new Response(request.method === 'HEAD' ? null : bytes.slice(start, end + 1), { status: 206, headers });
+}
 
 async function handleForm(request, env, url, kind) {
   if (request.method !== 'POST') {
