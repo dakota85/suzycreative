@@ -102,6 +102,11 @@ h3{font:700 20px/1.25 var(--text);margin:0}
 .reel img,.reel video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .stage .reel{max-width:520px;aspect-ratio:4/3}
 .stage .reel img,.stage .reel video{object-position:50% 75%}
+/* shown only when the phone will not start a clip by itself, or the visitor asked for less motion */
+.reel .play{position:absolute;right:12px;bottom:12px;z-index:2;width:52px;height:52px;border-radius:50%;border:0;padding:0;background:var(--cream);color:var(--wine);display:grid;place-items:center;cursor:pointer;box-shadow:0 2px 10px rgba(74,15,32,.3)}
+.reel .play svg{width:24px;height:24px;fill:currentColor}
+.reel .play .stop,.reel .play.on .go{display:none}
+.reel .play.on .stop{display:block}
 
 /* brand strip */
 .brands{padding:26px 0 calc(clamp(30px,5vw,46px) + var(--lift))}
@@ -602,9 +607,35 @@ details p{padding:0 0 18px;max-width:60ch}
     h1.style.fontSize = Math.min(innerWidth >= 980 ? 150 : 92, col / (widest / 100) * 0.985) + 'px';
   };
 
-  // 1. The two short clips. Each plays only while it is on screen, and waits for a tap if the visitor has asked for less motion.
+  // 1. The short clips. Each plays, muted, only while it is on screen. A phone can refuse to start a clip by itself
+  //    (an iPhone in Low Power Mode, or a page that loaded in the background). Then the still stays, a small play
+  //    button appears, and the clip starts on a tap or as soon as the phone allows it. A visitor who has asked for
+  //    less motion always gets the button instead of a clip that starts by itself.
+  const refused = new Set();   // clips the phone would not start
+  const label = (v) => { const b = v.parentElement.querySelector('.play'); if (b) { b.classList.toggle('on', !v.paused); b.setAttribute('aria-label', v.paused ? 'Play this clip' : 'Pause this clip'); } };
+  const showButton = (v) => {
+    const reel = v.parentElement; if (reel.querySelector('.play')) return;
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'play';
+    b.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24"><path class="go" d="M8 5v14l11-7z"/><path class="stop" d="M7 5h3.500v14H7zM13.500 5H17v14h-3.500z"/></svg>';
+    b.addEventListener('click', () => { if (v.paused) startClip(v); else v.pause(); });
+    reel.append(b); label(v);
+  };
+  const startClip = (v) => {
+    if (document.hidden) { refused.add(v); return; }   // loading in the background: try again once the page is shown
+    const p = v.play();
+    if (p) p.then(() => refused.delete(v)).catch((err) => {
+      // Only a refusal counts. A start cut short by scrolling away is not a problem.
+      if (err && err.name === 'NotAllowedError') { refused.add(v); showButton(v); }
+    });
+  };
+  const retry = () => refused.forEach((v) => { if (v.dataset.on) startClip(v); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) retry(); });
+  addEventListener('pageshow', retry);
+  ['click', 'touchend'].forEach((type) => document.addEventListener(type, () => { if (refused.size) retry(); }, { passive: true }));
   document.querySelectorAll('.reel video').forEach((v) => {
-    if (reduce) { v.controls = true; v.removeAttribute('aria-hidden'); v.removeAttribute('tabindex'); return; }
+    v.addEventListener('playing', () => { const b = v.parentElement.querySelector('.play'); if (b && !reduce) b.remove(); label(v); });
+    v.addEventListener('pause', () => label(v));
+    if (reduce) showButton(v);
     // A clip marked data-fade dissolves into the still underneath as it ends, so the loop has no jump.
     let fading = false;
     const fade = () => {
@@ -613,11 +644,12 @@ details p{padding:0 0 18px;max-width:60ch}
       if (v.paused) fading = false; else requestAnimationFrame(fade);
     };
     if ('fade' in v.dataset) v.addEventListener('playing', () => { if (!fading) { fading = true; requestAnimationFrame(fade); } });
-    if (!('IntersectionObserver' in window)) return;
+    if (!('IntersectionObserver' in window)) { if (!reduce) showButton(v); return; }
     // The still comes first: a clip is not fetched until its still has arrived and the clip is near the screen.
     const watch = () => new IntersectionObserver(([e]) => {
-      if (!e.isIntersecting) { v.pause(); return; }
-      const p = v.play(); if (p) p.catch(() => { v.controls = true; });
+      if (!e.isIntersecting) { delete v.dataset.on; v.pause(); return; }
+      v.dataset.on = '1';
+      if (!reduce) startClip(v);
     }, { rootMargin: '160px 0px', threshold: .15 }).observe(v);
     const still = v.parentElement.querySelector('img');
     if (still && !still.complete) { still.addEventListener('load', watch, { once: true }); still.addEventListener('error', watch, { once: true }); } else watch();
