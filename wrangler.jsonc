@@ -11,9 +11,14 @@
     "binding": "ASSETS",
     "not_found_handling": "404-page",
     "html_handling": "auto-trailing-slash",
-    // The homepage clips go through the Worker, which can send part of a file on request.
-    // iPhones need that to play video; plain static serving always sends the whole file.
-    "run_worker_first": ["/media/*.mp4"]
+    // Everything the Worker must handle is listed here. With this list in place, any path NOT on it
+    // is answered by static file serving alone and never reaches src/worker.js, so a new endpoint
+    // must be added here too.
+    //   /api/*        the form endpoints
+    //   /cups         the short link (a browser visit only reaches the Worker when the path is listed)
+    //   /media/*.mp4  the homepage clips: the Worker can send part of a file on request, which
+    //                 iPhones need to play video; static serving always sends the whole file
+    "run_worker_first": ["/api/*", "/cups", "/cups/", "/Cups", "/CUPS", "/media/*.mp4"]
   },
   "workers_dev": true,
   // suzycreative.com and www both serve the site; Cloudflare creates the DNS records and certificates
