@@ -1,27 +1,28 @@
 // Serves the static site from ./site and turns form posts into an email to Suzy.
 // Static files never reach this code: Cloudflare serves them directly. Only the two form endpoints do.
 
-// Brand and corporate event inquiries (homepage form).
+// Event inquiries (homepage form). Two short steps: the kind of event and a name are required,
+// plus a phone or an email. The date is optional, so someone still choosing a date can ask.
 const INQUIRY = {
   fields: [
     ['name', 'Name'],
-    ['company', 'Company'],
-    ['email', 'Email'],
     ['phone', 'Phone'],
+    ['email', 'Email'],
+    ['event_type', 'Event'],
     ['event_date', 'Event date'],
-    ['venue', 'Venue'],
-    ['event_type', 'Event type'],
-    ['guests', 'Guests'],
-    ['items', 'Items'],
+    ['notes', 'Notes'],
     ['source', 'Came from'],
   ],
-  required: ['name', 'company', 'email', 'event_date', 'venue', 'event_type'],
-  multiline: ['items'],
-  valid: (d) => isEmail(d.email),
-  prepare: (d) => { d.event_date = friendlyDate(d.event_date); },
-  subject: (d) => `New inquiry: ${d.company}, ${d.event_date}`,
+  required: ['name', 'event_type'],
+  multiline: ['notes'],
+  valid: (d) => Boolean(d.phone || d.email) && (!d.phone || isPhone(d.phone)) && (!d.email || isEmail(d.email)),
+  prepare: (d) => { d.event_date = d.event_date ? friendlyDate(d.event_date) : 'No date yet'; },
+  subject: (d) => `New inquiry: ${d.event_type}, ${d.event_date} (${d.name})`,
   replyTo: (d) => d.email,
-  closing: (d) => `Hit reply to answer ${d.name} directly.`,
+  // With no email there is nothing to reply to, so say so instead of letting a reply go nowhere.
+  closing: (d) => (d.email
+    ? `Hit reply to answer ${d.name} directly${d.phone ? `, or text ${d.phone}` : ''}.`
+    : `Text or call ${d.name} at ${d.phone}. They left no email, so a reply to this message will not reach them.`),
 };
 
 // Holiday cup engraving requests (/holiday-cups/).
